@@ -38,32 +38,21 @@ async function bootstrap() {
   // Global prefix
   app.setGlobalPrefix('api/v1');
 
-  // Swagger docs
+  // Swagger
   const config = new DocumentBuilder()
     .setTitle('CRM Panel API')
-    .setDescription(
-      "O'quv markazi CRM tizimi uchun REST API. Swagger orqali barcha endpointlarni sinab ko'ring.",
-    )
+    .setDescription("O'quv markazi CRM tizimi uchun REST API")
     .setVersion('1.0')
-    .addTag("O'quvchilar", "O'quvchilar bilan ishlash")
-    .addTag("O'qituvchilar", "O'qituvchilar bilan ishlash")
-    .addTag('Guruhlar', 'Guruhlar bilan ishlash')
-    .addTag("To'lovlar", "To'lovlar bilan ishlash")
-    .addTag('Davomat', 'Davomat bilan ishlash')
-    .addTag('Murojatlar', 'Murojatlar bilan ishlash')
-    .addTag('Xisobot (Dashboard)', 'Dashboard statistikasi')
     .build();
 
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api/docs', app, document, {
-    swaggerOptions: { persistAuthorization: true },
-  });
+  const documentFactory = () => SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api/docs', app, documentFactory);
 
   const port = process.env.PORT || 3000;
   await app.listen(port);
 
-  console.log(`\n🚀 Server ishga tushdi: http://localhost:${port}/api/v1`);
-  console.log(`📚 Swagger docs: http://localhost:${port}/api/docs\n`);
+  console.log(`\n🚀 Server: http://localhost:${port}/api/v1`);
+  console.log(`📚 Swagger: http://localhost:${port}/api/docs\n`);
 }
 
 bootstrap();

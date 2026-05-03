@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Like, ILike } from 'typeorm';
+import { Repository, ILike } from 'typeorm';
 import { Student } from './entities/student.entity';
 import { CreateStudentDto, UpdateStudentDto } from './dto/student.dto';
 
@@ -13,8 +13,14 @@ export class StudentsService {
 
   async create(dto: CreateStudentDto, photoPath?: string): Promise<Student> {
     const student = this.studentRepository.create({
-      ...dto,
+      fullName: dto.fullName,
+      phoneNumber: dto.phoneNumber,
+      direction: dto.direction,
+      parentName: dto.parentName || null,
+      parentPhone: dto.parentPhone || null,
       photo: photoPath || null,
+      groupId: dto.groupId || null,
+      isActive: true,
     });
     return this.studentRepository.save(student);
   }
@@ -45,7 +51,13 @@ export class StudentsService {
 
   async update(id: number, dto: UpdateStudentDto, photoPath?: string): Promise<Student> {
     const student = await this.findOne(id);
-    Object.assign(student, dto);
+    if (dto.fullName !== undefined) student.fullName = dto.fullName;
+    if (dto.phoneNumber !== undefined) student.phoneNumber = dto.phoneNumber;
+    if (dto.direction !== undefined) student.direction = dto.direction;
+    if (dto.parentName !== undefined) student.parentName = dto.parentName;
+    if (dto.parentPhone !== undefined) student.parentPhone = dto.parentPhone;
+    if (dto.groupId !== undefined) student.groupId = dto.groupId || null;
+    if (dto.isActive !== undefined) student.isActive = dto.isActive;
     if (photoPath) student.photo = photoPath;
     return this.studentRepository.save(student);
   }
@@ -68,13 +80,12 @@ export class StudentsService {
     const active = await this.studentRepository.count({ where: { isActive: true } });
     const inactive = total - active;
 
-    // Students who left this month
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const leftThisMonth = await this.studentRepository
       .createQueryBuilder('s')
-      .where('s.isActive = false')
-      .andWhere('s.leftDate >= :startOfMonth', { startOfMonth })
+      .where('s.is_active = false')
+      .andWhere('s.left_date >= :startOfMonth', { startOfMonth })
       .getCount();
 
     return { total, active, inactive, leftThisMonth };
@@ -83,13 +94,12 @@ export class StudentsService {
   async getMonthlyStats() {
     const result = await this.studentRepository
       .createQueryBuilder('s')
-      .select("DATE_TRUNC('month', s.created_at)", 'month')
+      .select("TO_CHAR(DATE_TRUNC('month', s.created_at), 'YYYY-MM')", 'month')
       .addSelect('COUNT(s.id)', 'total')
       .addSelect("SUM(CASE WHEN s.is_active = false THEN 1 ELSE 0 END)", 'left')
       .groupBy("DATE_TRUNC('month', s.created_at)")
-      .orderBy('month', 'ASC')
+      .orderBy("DATE_TRUNC('month', s.created_at)", 'ASC')
       .getRawMany();
-
     return result;
   }
 }

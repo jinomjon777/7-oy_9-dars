@@ -12,8 +12,9 @@ export const databaseConfig = (): TypeOrmModuleOptions => ({
   port: parseInt(process.env.DB_PORT) || 5432,
   username: process.env.DB_USERNAME || 'postgres',
   password: process.env.DB_PASSWORD || 'Inomjon_0105',
-database: process.env.DB_DATABASE || 'crm_panel',
+  database: process.env.DB_DATABASE || 'crm_panel',
   entities: [Student, Teacher, Group, Payment, Attendance, Inquiry],
-  synchronize: true,
+  migrations: [__dirname + '/../../migrations/*{.ts,.js}'],
+  synchronize: false,
   logging: false,
 });
